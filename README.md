@@ -15,9 +15,9 @@ Follow these steps to set up the simple MPTCP environment:
 git clone https://github.com/mrconter1/simple_mptcp/
 ```
 
-2. Navigate to the `simple_mptcp` directory and run the setup script. You can also follow the script manually if preferred:
+2. Run the setup script from the `setup` folder (it was written for Ubuntu 22.10 and builds a kernel, which takes a while). It clones and builds iproute2 and the MPTCP kernel in the folder above the one you run it from. You can also follow the script manually if preferred:
 ```bash
-cd simple_mptcp
+cd simple_mptcp/setup
 sudo bash setup.sh
 ```
 
@@ -30,10 +30,10 @@ sudo bash setup.sh
 6.3.0-rc2+
 ```
 
-6. Verify that the new MPTCP kernel has been installed correctly by executing `main.py`:
+6. Verify that the new MPTCP kernel has been installed correctly by running the check from the repository root:
 ```bash
-cd scripts
-sudo python3 main.py
+cd simple_mptcp
+sudo python3 setup/verify_installation.py
 ```
 
 ### Expected output
@@ -65,19 +65,27 @@ After completing these steps, you should have a functional Mininet topology with
 
 ## Components Overview
 
-### scripts/main.py
+### setup/verify_installation.py
 
-The main file is in charge of creating and configuring the Mininet network. It executes _server.py_ on the h2-node and subsequently runs _client.py_ on the h1-node.
+Creates and configures the Mininet network, runs _server.py_ on the h2 node and then _client.py_ on the h1 node, once with plain TCP and once with MPTCP.
 
-### scripts/server.py
+### mptcp_test_runner.py
+
+Runs a sweep of experiments over transfer sizes and the bandwidth and delay of both paths, comparing TCP with MPTCP, and writes the results to `data.csv` (`sudo python3 mptcp_test_runner.py` from the repository root).
+
+### visualizer.py
+
+A small Flask page that shows `data.csv` as a colour-coded table (`python3 visualizer.py`, needs `flask` and `pandas`).
+
+### networking/server.py
 
 This file sets up a server that attempts to open an MPTCP socket and listens for incoming connections. Once a connection is established with a client, the server sends 100 MB of data as a response.
 
-### scripts/client.py
+### networking/client.py
 
 The client script is designed to connect to the server and prepare to receive 100 MB of data. It measures and reports the data transfer characteristics during the process.
 
-### setup.sh
+### setup/setup.sh
 
 The setup script provides developers a convenient way to create an environment for using a custom-built MPTCPv1 kernel. It performs the following tasks:
 
